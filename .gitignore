@@ -9,3 +9,11 @@ out
 # Teaser maker inputs (never commit photos or music)
 in/
 assets/audio/
+
+# Dish reels: Python env and generated test media
+analysis/.venv/
+__pycache__/
+tests/fixtures/reel/*/audio/
+tests/fixtures/reel/*/clips/
+tests/fixtures/reel/*/photos/
+tests/fixtures/reel/*/expected.json

@@ -1,0 +1,14 @@
+[project]
+name = "dish-reel-analysis"
+version = "0.1.0"
+description = "Offline audio/video analysis for dish reels (beat grid, onsets, motion). Writes JSON only."
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "librosa==0.11.0",
+  "numpy>=2.0,<3",
+  "soundfile>=0.12",
+  "scipy>=1.13",
+]
+
+[tool.uv]
+package = false

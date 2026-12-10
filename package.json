@@ -38,7 +38,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "teaser": "tsx scripts/teaser.ts",
-    "batch": "tsx scripts/batch.ts"
+    "batch": "tsx scripts/batch.ts",
+    "fixtures": "tsx scripts/make-fixtures.ts"
   },
   "allowScripts": {
     "esbuild": false
