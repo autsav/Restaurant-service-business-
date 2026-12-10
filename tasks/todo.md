@@ -71,3 +71,42 @@ Status: **done.** All items ticked; validation passed on 2026-11-21.
 7. Studio: lists `Teaser` (1080×1920, 30 fps, 7 s) with the default props; Inter 600/800 loaded; no page errors.
 
 Extra checks: the music sits about 4 dB below the source (volume 0.6) and is near-silent in the last 0.15 s (fade-out). A 60-character dish name shrinks to 56px. Every error code and exit code of the single CLI was tested by hand.
+
+---
+
+# Phase 2: Dish reels (multi-platform, retention-first)
+
+Status: **in progress.** The plan was approved on 2026-12-10; the full plan is in the session plan file and is summarised here.
+
+**Goal.** Turn a restaurant's real clips and photos of one dish into one ready-to-post package per platform (TikTok, Instagram Reels, YouTube Shorts, Facebook Reels). Each package holds the video, cover, caption, hashtags, alt text and a posting checklist, and a person posts it.
+
+**Rules (unchanged from Phase 1):**
+- Food pixels are never altered. Only scale, position, crop, trim and playback speed may change.
+- No network at render time.
+- No posting code.
+- One commit per item; validate before ticking; lessons go in `tasks/lessons.md`.
+
+**Pipeline:** ingest → analyse (librosa + ffmpeg) → EDL → render (`DishReel`) → loudness → package.
+
+## Blockers
+
+- [ ] **P1. Real clips.** Upload 3–8 phone clips (5–15 s each) plus photos for one dish. Until then, items are validated on synthetic fixtures; the real-footage checks (verification 4–8) wait for this.
+- [ ] **P2. Remotion licence.** It is free for individuals and companies of up to 3 people. A bigger company needs a Company Licence; please confirm.
+- [ ] **P3. Voice.** AI voiceover (ElevenLabs via Higgsfield) or the owner's own recording for the first dish.
+- [x] **P4. Python deps.** librosa from PyPI via `uv`. Approved with the plan; `uv` is already installed in this container.
+
+## Todo (one commit per item)
+
+- [x] 1. `docs: phase 2 plan, repo roles and third-party notices`. Covers this section, `docs/repos.md` and `THIRD_PARTY_NOTICES.md`.
+- [ ] 2. `feat(analysis): librosa beat grid + synthetic fixtures`. `analysis/beats.py` (uv, pinned) and `scripts/make-fixtures.ts`. A 120 BPM click must give tempo 120 ± 1 and beats within ±33 ms.
+- [ ] 3. `feat(reel): clip ingest + normalise`. `scripts/lib/{ffmpeg,clips}.ts` and the new error codes.
+- [ ] 4. `feat(analysis): clip motion, sharpness and ASMR scoring + cache`. `scripts/lib/analyse.ts`, writing `analysis.json` keyed by content hash.
+- [ ] 5. `feat(reel): shot recipes + EDL builder`. `src/reel/recipes.ts`, `src/reel/schema.ts` and `scripts/lib/edl.ts`.
+- [ ] 6. `feat(reel): DishReel composition`. Shots, hook, captions and CTA.
+- [ ] 7. `feat(reel): audio mix + loudness`. Bed, voiceover ducking, ASMR, SFX on cuts, and −14 LUFS.
+- [ ] 8. `feat(reel): platform variants + post package`.
+- [ ] 9. `feat(reel): reel + reel-batch CLIs, manifest, hook variants`.
+- [ ] 10. `feat(reel): optional pixelfx overlay` (off by default).
+- [ ] 11. `feat(reel): optional Rapier hero-drop spike` (with the determinism gate).
+- [ ] 12. `feat(extras): optional Manim price card`.
+- [ ] 13. `docs: retention playbook, measurement loop, README`.
