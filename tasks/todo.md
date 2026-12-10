@@ -101,7 +101,16 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
 - [x] 2. `feat(analysis): librosa beat grid + synthetic fixtures`. `analysis/beats.py` (uv, pinned) and `scripts/make-fixtures.ts`. A 120 BPM click must give tempo 120 ± 1 and beats within ±33 ms.
   - *Result (2026-12-10):* on the 120 BPM fixture, the fit gives 119.998 BPM, the 1× grid wins (F1 0.67 vs 0.50/0.40), the downbeat phase is correct, and 80/80 beats are within 17.2 ms (gate: 33 ms). On `assets/audio/bed.mp3` it gives 94.9 BPM with a fit residual of 8.4 ms. The run takes ~6 s (37 s on first run while numba compiles).
   - *Finding:* Remotion's bundled ffmpeg is a slim build. It has no rawvideo demuxer, no testsrc, and none of the scdet/ebur128/blurdetect filters. So the fixtures pipe PNG frames in, and video analysis must read raw frames out (`-f image2pipe -c:v rawvideo`) into Python.
-- [ ] 3. `feat(reel): clip ingest + normalise`. `scripts/lib/{ffmpeg,clips}.ts` and the new error codes.
+- [x] 3. `feat(reel): clip ingest + normalise`. `scripts/lib/{ffmpeg,clips}.ts` and the new error codes.
+  - *Result:* the 4 fixture clips normalise to 720×1280 at 30 fps CFR with AAC; cached re-runs take 40 ms. Each bad case gives the right code:
+    - `.avi`: `CLIP_UNSUPPORTED`
+    - a text file named `.mp4`: `CLIP_UNSUPPORTED`
+    - a PQ-tagged clip: `CLIP_HDR`
+    - a 1 s clip: `CLIP_TOO_SHORT`
+    - a 360×640 clip: `CLIP_TOO_SMALL`
+    - a missing file: `CLIP_NOT_FOUND`
+
+    A clip with a 90° display matrix comes out upright (1280×720). A VFR clip comes out CFR (181 frames for 6.03 s).
 - [ ] 4. `feat(analysis): clip motion, sharpness and ASMR scoring + cache`. `scripts/lib/analyse.ts`, writing `analysis.json` keyed by content hash.
 - [ ] 5. `feat(reel): shot recipes + EDL builder`. `src/reel/recipes.ts`, `src/reel/schema.ts` and `scripts/lib/edl.ts`.
 - [ ] 6. `feat(reel): DishReel composition`. Shots, hook, captions and CTA.

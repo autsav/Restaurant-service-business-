@@ -5,7 +5,17 @@ export type ErrorCode =
   | "PHOTO_UNSUPPORTED"
   | "PHOTO_TOO_SMALL"
   | "AUDIO_NOT_FOUND"
-  | "RENDER_FAILED";
+  | "RENDER_FAILED"
+  // Dish reels
+  | "INVALID_DISH"
+  | "CLIP_NOT_FOUND"
+  | "CLIP_UNSUPPORTED"
+  | "CLIP_HDR"
+  | "CLIP_TOO_SHORT"
+  | "CLIP_TOO_SMALL"
+  | "NOT_ENOUGH_FOOTAGE"
+  | "ANALYSIS_FAILED"
+  | "LOUDNESS_FAILED";
 
 export class TeaserError extends Error {
   readonly code: ErrorCode;
