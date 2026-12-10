@@ -111,7 +111,8 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - a missing file: `CLIP_NOT_FOUND`
 
     A clip with a 90° display matrix comes out upright (1280×720). A VFR clip comes out CFR (181 frames for 6.03 s).
-- [ ] 4. `feat(analysis): clip motion, sharpness and ASMR scoring + cache`. `scripts/lib/analyse.ts`, writing `analysis.json` keyed by content hash.
+- [x] 4. `feat(analysis): clip motion, sharpness and ASMR scoring + cache`. `analysis/clip_scores.py` + `scripts/lib/analyse.ts` (zod-checked, cached by content hash in `out/.cache/analysis/`).
+  - *Result:* the motion-burst centre and the sound-onset peak match the known peak in all 4 fixture clips. Motion is within 17 ms (half a frame); onset is exact. The first run takes 3.7 s for 4 clips and 6.2 s for the bed; cached runs take 2 ms and 28 ms. A missing `uv` gives `ANALYSIS_FAILED` with install advice.
 - [ ] 5. `feat(reel): shot recipes + EDL builder`. `src/reel/recipes.ts`, `src/reel/schema.ts` and `scripts/lib/edl.ts`.
 - [ ] 6. `feat(reel): DishReel composition`. Shots, hook, captions and CTA.
 - [ ] 7. `feat(reel): audio mix + loudness`. Bed, voiceover ducking, ASMR, SFX on cuts, and −14 LUFS.
