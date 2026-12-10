@@ -20,11 +20,11 @@ This project reimplements ideas from, or optionally uses, the projects below. Se
 - Licence: MIT, Copyright (c) 2026 Patch
 - Use: the optional overlay layer (`collect-burst`, which adapts Sprite Fusion's MIT effects by Hugo Duprez; see pixelfx's NOTICE.md). The Patch Pixel font is not used.
 
-## React Three Rapier (optional)
+## Rapier physics (optional; the engine of React Three Rapier)
 
-- Source: https://github.com/pmndrs/react-three-rapier
-- Licence: MIT
-- Use: the optional 3D hero-drop layer.
+- Source: https://github.com/dimforge/rapier.js, npm `@dimforge/rapier3d-compat` 0.19.2 (the exact version `@react-three/rapier` depends on)
+- Licence: Apache-2.0, Copyright (c) Dimforge EURL
+- Use: bakes the optional hero drop (`scripts/lib/drop.ts`). `@react-three/rapier` (MIT, https://github.com/pmndrs/react-three-rapier) itself is not installed; see docs/repos.md for why.
 
 ## Manim (optional, offline)
 

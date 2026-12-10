@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, type CalculateMetadataFunction, Freeze, Sequence } from "remotion";
 import { AudioMix } from "./layers/AudioMix";
 import { Captions, LowerText } from "./layers/Captions";
+import { HeroDropLayer } from "./layers/HeroDrop";
 import { HookText } from "./layers/HookText";
 import { PixelFxLayer } from "./layers/PixelFx";
 import { ShotLayer } from "./layers/Shot";
@@ -19,6 +20,7 @@ export const DishReel: React.FC<Edl> = (edl) => {
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <ReelShots edl={edl} />
 
+      {edl.drop ? <HeroDropLayer drop={edl.drop} /> : null}
       {edl.overlay ? <PixelFxLayer overlay={edl.overlay} /> : null}
 
       <Sequence from={text.hook.from} durationInFrames={text.hook.durationInFrames} name="Hook text" layout="none">

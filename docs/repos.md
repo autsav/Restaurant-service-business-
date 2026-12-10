@@ -8,7 +8,7 @@ Checked on 2026-12-10.
 |---|---|---|---|---|
 | [librosa](https://github.com/librosa/librosa) | ISC | Beat grid, tempo, onsets, RMS (finds ASMR peaks) | **Core** | `analysis/beats.py` (Python, run with `uv`) |
 | [Video ShotCraft](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 | Beat-sync method and shot-recipe ideas | **Core (ported)** | `src/reel/recipes.ts`, `scripts/lib/edl.ts` |
-| [React Three Rapier](https://github.com/pmndrs/react-three-rapier) | MIT | Optional 3D "hero drop" shot | Optional, off | `src/reel/layers/HeroDrop.tsx` |
+| [React Three Rapier](https://github.com/pmndrs/react-three-rapier) | MIT | Optional "hero drop" (its Rapier engine) | Optional, off | `scripts/lib/drop.ts`, `src/reel/layers/HeroDrop.tsx` |
 | [pixelfx](https://github.com/patch-gg/pixelfx) | MIT | Optional sparkle overlay | Optional, off | `src/reel/layers/PixelFx.tsx` |
 | [Manim](https://github.com/ManimCommunity/manim) | MIT | Optional offline price/portion card | Optional, offline | `extras/manim/` |
 | [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) | Code MIT, docs/prompts CC BY-NC 4.0 | Pacing reference only | Reference | `docs/retention-playbook.md` (our own words) |
@@ -42,6 +42,14 @@ Recipes that need filters, blur, glow, colour or motion blur on the picture are 
 - **Idea:** the untouched dish photo sits on a plane, and physics garnish (herb leaves, chilli flakes) falls around it, never on it.
 - **Risk:** physics engines step forward in time, but Remotion renders frames in any order. The layer has to re-simulate from frame 0 for every frame with a fixed `timeStep`, or replay baked positions.
 - **Gate:** rendering the same frame twice must give byte-identical output. If it fails, the layer is dropped.
+- **Outcome:** we went straight to the fallback.
+  - react-three-rapier steps its world from the WebGL render loop (`useFrame`), which Remotion does not drive frame by frame. It also needs WebGL in the headless browser.
+  - Instead, `scripts/lib/drop.ts` runs the same engine (`@dimforge/rapier3d-compat`, the version react-three-rapier pins) in Node when the EDL is built, and stores each flake's position per frame in `edl.json`. `HeroDropLayer` draws them as plain 2D pieces with a top-down perspective scale.
+  - Both gates pass: the bake is byte-identical across processes, and frames rendered out of order are byte-identical.
+- **Changes from the original idea:**
+  - The flakes are abstract gold and white pieces, not herbs or chilli. Drawing ingredients that may not be in the dish would misrepresent it.
+  - The food is a clip, not a photo on a 3D plane.
+- **Use:** `npm run reel -- --dish … --hero-drop`.
 
 ### pixelfx: sparkle overlay
 

@@ -184,6 +184,17 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - Frame 275, rendered first and again last (out of order), is byte-identical.
     - Against the same EDL with `overlay: null`, frames 258, 262 and 275 change 57k, 63k and 15k pixels, with **0 inside the food box**. Stills checked by eye.
     - Without `--overlay`, `overlay` is null (dry run OK); an older `reels/edl.json` parses with `overlay = null`. tsc is clean.
-- [ ] 11. `feat(reel): optional Rapier hero-drop spike` (with the determinism gate).
+- [x] 11. `feat(reel): optional Rapier hero-drop spike` (with the determinism gate).
+  - **Spike outcome:** we took the plan's fallback.
+    - react-three-rapier steps physics on the WebGL frame loop, which isn't driven by Remotion's frame number.
+    - So `scripts/lib/drop.ts` bakes the hero drop with the same engine (`@dimforge/rapier3d-compat@0.19.2`) in Node.
+    - Setup: 16 flakes at a 120 Hz step; the food is a raised block over the food box; a top-down perspective scale.
+    - The bake goes into `edl.drop` (about 24 KB, nullable with default null). `HeroDropLayer` draws it as 2D pieces, clipped by `clip-path` so the food box is cut out.
+    - The flag is `--hero-drop`.
+  - *Result:*
+    - Two bakes in separate processes are byte-identical (23,679 B). No flake rests with its centre in the food box.
+    - Frame 290, rendered first and again last, is byte-identical.
+    - Against the same EDL with `drop: null`, frames 245, 255 and 290 change 10k, 13k and 10k pixels, with **0 inside the food box**. Stills checked by eye: flakes fall and settle around the food.
+  - The flakes are abstract gold/white, not fake herbs, so they don't misrepresent the dish.
 - [ ] 12. `feat(extras): optional Manim price card`.
 - [ ] 13. `docs: retention playbook, measurement loop, README`.

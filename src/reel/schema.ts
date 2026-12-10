@@ -62,6 +62,19 @@ export const overlaySchema = z.object({
 });
 export type Overlay = z.infer<typeof overlaySchema>;
 
+// Optional "hero drop" (off by default): flakes dropped by a Rapier physics
+// simulation, baked when the EDL is built, land around the food during the
+// hero shot. `frames[f]` holds [x, y, scale, rotationDeg] per piece (screen
+// px), so rendering is a lookup. Pixels inside `foodBox` are never drawn.
+export const dropSchema = z.object({
+  from: frames,
+  durationInFrames: z.number().int().positive(),
+  foodBox: z.object({ x: share, y: share, w: share, h: share }),
+  pieces: z.array(z.object({ w: z.number().positive(), h: z.number().positive(), color: z.string() })),
+  frames: z.array(z.array(z.number())),
+});
+export type Drop = z.infer<typeof dropSchema>;
+
 const timedText = z.object({
   from: frames,
   durationInFrames: z.number().int().positive(),
@@ -111,6 +124,7 @@ export const edlSchema = z.object({
   beats: z.array(frames),
   safeZone: z.object({ left: frames, right: frames, top: frames, bottom: frames }),
   overlay: overlaySchema.nullable().default(null),
+  drop: dropSchema.nullable().default(null),
 });
 export type Edl = z.infer<typeof edlSchema>;
 

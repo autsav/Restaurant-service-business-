@@ -8,6 +8,7 @@ import { hookLines } from "./copy";
 import { type DishFolder, loadDish } from "./dish";
 import { buildEdl } from "./edl";
 import { type ErrorCode, TeaserError, toTeaserError } from "./errors";
+import { initDrop, withDrop } from "./drop";
 import { normaliseLoudness } from "./loudness";
 import { coverFrame, renderCover, writeCopy } from "./package";
 import { renderStaged, type StagedJob } from "./render";
@@ -33,6 +34,7 @@ export type DishOptions = {
   force: boolean;
   loudness: boolean;
   overlay?: boolean; // optional pixelfx sparkle (off by default)
+  heroDrop?: boolean; // optional Rapier hero drop (off by default)
 };
 
 export type OutputResult = {
@@ -83,6 +85,8 @@ export const runDish = async (
     throw new TeaserError("AUDIO_NOT_FOUND", `Voiceover is not a readable audio file: ${dish.voiceover}`);
   }
 
+  if (opts.heroDrop) await initDrop();
+
   const hooks = hookLines(meta);
   if (hooks.length === 0) {
     throw new TeaserError("INVALID_DISH", "No hook line: set hookLine in dish.json.");
@@ -100,8 +104,8 @@ export const runDish = async (
         variant: v,
         dir: path.join(dishOut, `${pid}${VARIANT_SUFFIX[v]}`),
         hook,
-        build: (stage) =>
-          buildEdl({
+        build: (stage) => {
+          const edl = buildEdl({
             platform: PLATFORMS[pid],
             restaurant: meta.restaurant,
             dish: meta.dish,
@@ -116,7 +120,9 @@ export const runDish = async (
             sfx: { whoosh: stage(SFX.whoosh), pop: stage(SFX.pop) },
             variant: shotVariant,
             overlay: opts.overlay === true,
-          }),
+          });
+          return opts.heroDrop ? withDrop(edl) : edl;
+        },
       });
     }
   }

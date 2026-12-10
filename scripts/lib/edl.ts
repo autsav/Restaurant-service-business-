@@ -364,6 +364,7 @@ export const buildEdl = (input: EdlInput): Edl => {
     beats: range(0, n + 1).map(beatFrame),
     safeZone: { ...SAFE_ZONE },
     overlay: input.overlay && hero ? sparkleOverlay(hero) : null,
+    drop: null, // baked separately (scripts/lib/drop.ts): physics needs async init
   };
 };
 

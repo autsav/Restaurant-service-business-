@@ -28,4 +28,5 @@ export const demoEdl: Edl = {
   beats: [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180],
   safeZone: { left: 110, right: 192, top: 290, bottom: 672 },
   overlay: null,
+  drop: null,
 };
