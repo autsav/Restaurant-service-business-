@@ -95,7 +95,7 @@ export const checklist = (
     "Claims: check that the price and any facts on screen are still true today.",
     ...(p.id === "reels" ? ["Testing a hook? Post this variant as a **Trial Reel** first (it is shown to non-followers only)."] : []),
     "First hour: reply to comments (questions about the dish, price and location).",
-    "After 7 days: log 3 s hold, average view duration, replays, sends and saves in `tracking.csv` (see docs/measurement.md).",
+    "After 7 days: log 3 s hold, average view duration, replays, sends and saves in `docs/tracking.csv` (see docs/measurement.md).",
   ];
   return head.join("\n") + "\n" + items.map((i) => `- [ ] ${i}`).join("\n") + "\n";
 };

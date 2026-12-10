@@ -209,4 +209,38 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - A TikTok reel with `--price-card` renders. Frames 250, 290 and 299 show the count-up, the full card, and the hold, with the alpha intact over the shot.
     - `--price-card README.md` gives CLIP_UNSUPPORTED; a missing file gives CLIP_NOT_FOUND. tsc is clean.
   - *Fix during validation:* the pill's back-ease overshoot clipped the card edges at frame 4, so it now uses ease-out cubic.
-- [ ] 13. `docs: retention playbook, measurement loop, README`.
+- [x] 13. `docs: retention playbook, measurement loop, README`.
+  - **Files:**
+    - `docs/retention-playbook.md`: the reel's shape second by second and why; pacing notes in our own words, crediting Lemo-Opuscar as a reference only; platform lengths; safe zones; honesty rules; A/B.
+    - `docs/measurement.md`: what to log after 7 days and where each number lives; how to read hold vs watch vs shares; one-variable tests over 3–5 posts; Trial Reels.
+    - `docs/tracking.csv`: a header-only template. The posting checklist now points to it.
+    - README "Dish reels": setup, dish folder, `dish.json`, commands, extras, output, error codes, the food rule.
+    - Six new entries in `tasks/lessons.md`.
+
+## Phase 2 final verification (2026-12-10, cloud container)
+
+1. **Types:** `npx tsc --noEmit` gives 0 errors.
+   **Phase 1 regression:**
+   - Batch dry run: rows 1–2 skip, 3 INVALID_ROW, 4 PHOTO_NOT_FOUND; exit 1.
+   - Teaser render: h264 High, 1080×1920, yuv420p, 30 fps, 210 frames, 7.000 s.
+   - Teaser frames 0, 100 and 200 render.
+   - `remotion compositions` lists MyComp, Teaser, DishReel (default 6 s) and DishCover (still).
+2. **Beats:** item 2 (119.998 BPM, all 80 beats within 17.2 ms).
+3. **Dry run and errors:** items 5 and 9.
+4. **Render:** item 9, all 4 platforms in range and in spec. Real-footage validation waits on blocker P1.
+5. **Beat alignment:** items 5 and 7 (0 off-beat cuts; first cut at 1.0 s; cuts within 0.18 frames of re-detected beats).
+6. **Loudness:** item 9 (−14.0 to −14.3 LUFS, −1.1 dBTP, by system ffmpeg ebur128).
+7. **Food untouched:**
+   - `grep filter` in `src/` finds only the two blurred *background* copies: the Teaser background and the photo letterbox background in `Shot.tsx`.
+   - **PSNR at frame 0:** 36.4 dB against the source clip frame at the known scale (a mildly graded copy gives 26.2 dB).
+   - **PSNR at hero frame 263** (punch-in 1.1227×): 31.1 dB, with the peak at exactly the expected source frame 97 (neighbours 9–19 dB; graded copy 27.6 dB). The gap is Chrome's scaler against ffmpeg bicubic on hard synthetic edges.
+8. **Text placement:** items 6 and 8 (stills checked by eye; the loop seam is continuous).
+9. **Package:** item 8 and item 9 (8 files per platform). No network code: `grep` for fetch, axios, http(s) requests, WebSocket, urllib, requests and socket in scripts/src/data/analysis/extras finds nothing, and there are no URLs in code.
+10. **Studio:** DishReel and Teaser load with default props. The only console errors are Studio's own requests to bugs.remotion.dev (its update/bug-report check, blocked here), not rendering.
+11. **Batch:** item 9 (two dishes render; a re-run skips both; `--force` re-renders; manifests correct).
+12. **Optional layers:** items 10 and 11 (byte-identical frames rendered out of order; 0 changed pixels inside the food box). Item 12 is checked by eye.
+
+**Still open (need the user):**
+- P1: real clips for one dish. All media checks so far used synthetic fixtures.
+- P2: the Remotion licence tier.
+- P3: AI voice or the owner's voice for the first dish.
