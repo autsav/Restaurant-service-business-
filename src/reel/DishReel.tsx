@@ -1,31 +1,22 @@
 import React from "react";
-import { AbsoluteFill, type CalculateMetadataFunction, Sequence } from "remotion";
+import { AbsoluteFill, type CalculateMetadataFunction, Freeze, Sequence } from "remotion";
 import { AudioMix } from "./layers/AudioMix";
 import { Captions, LowerText } from "./layers/Captions";
 import { HookText } from "./layers/HookText";
 import { ShotLayer } from "./layers/Shot";
-import type { Edl } from "./schema";
+import { baseText, clampLines, useFittedFontSize } from "./layers/text";
+import type { CoverProps, Edl } from "./schema";
 
 // Renders one EDL (see schema.ts). Every decision was made by the pipeline;
 // this component only draws it. Shots are back-to-back Sequences with hard
 // cuts (no transition frames). Text sits in the safe zone on top.
 
 export const DishReel: React.FC<Edl> = (edl) => {
-  const { shots, text, safeZone, height } = edl;
+  const { text, safeZone, height } = edl;
   const lowerBottom = safeZone.bottom;
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
-      {shots.map((shot, i) => (
-        <Sequence
-          key={i}
-          from={shot.from}
-          durationInFrames={shot.durationInFrames}
-          premountFor={30}
-          name={`${i + 1}. ${shot.role} (${shot.recipe})`}
-        >
-          <ShotLayer shot={shot} volumeAt={(f) => clipVolume(edl, shot, f)} />
-        </Sequence>
-      ))}
+      <ReelShots edl={edl} />
 
       <Sequence from={text.hook.from} durationInFrames={text.hook.durationInFrames} name="Hook text" layout="none">
         <HookText hook={text.hook} top={safeZone.top} />
@@ -50,6 +41,56 @@ export const DishReel: React.FC<Edl> = (edl) => {
       </Sequence>
 
       <AudioMix audio={edl.audio} duck={(f) => duckAt(edl, f)} />
+    </AbsoluteFill>
+  );
+};
+
+// The picture track: back-to-back shots, hard cuts.
+const ReelShots: React.FC<{ edl: Edl }> = ({ edl }) => (
+  <>
+    {edl.shots.map((shot, i) => (
+      <Sequence
+        key={i}
+        from={shot.from}
+        durationInFrames={shot.durationInFrames}
+        premountFor={30}
+        name={`${i + 1}. ${shot.role} (${shot.recipe})`}
+      >
+        <ShotLayer shot={shot} volumeAt={(f) => clipVolume(edl, shot, f)} />
+      </Sequence>
+    ))}
+  </>
+);
+
+// Cover image: one real frame of the reel (no other text), with a title in
+// the central 3:4 area (y 240-1680), which is what profile grids show.
+// The shot under `at` is drawn directly, frozen at its local frame (a Freeze
+// around the Sequences does not move them, so this is the reliable form).
+export const DishCover: React.FC<CoverProps> = ({ edl, at, title }) => {
+  const fontSize = useFittedFontSize(title, { maxLines: 3, max: 112, min: 72, weight: 800 });
+  const shot = edl.shots.find((s) => at >= s.from && at < s.from + s.durationInFrames) ?? edl.shots[0];
+  return (
+    <AbsoluteFill style={{ backgroundColor: "black" }}>
+      <Freeze frame={Math.max(0, at - shot.from)}>
+        <ShotLayer shot={shot} volumeAt={() => 0} />
+      </Freeze>
+      {fontSize === null ? null : (
+        <div
+          style={{
+            ...baseText,
+            ...clampLines(3),
+            left: 110,
+            right: 110,
+            bottom: 240 + 120,
+            fontSize,
+            fontWeight: 800,
+            lineHeight: 1.05,
+            letterSpacing: "-0.01em",
+          }}
+        >
+          {title}
+        </div>
+      )}
     </AbsoluteFill>
   );
 };

@@ -1,8 +1,8 @@
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
-import { calculateDishReelMetadata, DishReel } from "./reel/DishReel";
+import { calculateDishReelMetadata, DishCover, DishReel } from "./reel/DishReel";
 import { demoEdl } from "./reel/demo";
-import { edlSchema } from "./reel/schema";
+import { coverSchema, edlSchema } from "./reel/schema";
 import { teaserSchema } from "./schema";
 import { Teaser } from "./Teaser";
 
@@ -36,6 +36,16 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={demoEdl}
+      />
+      <Composition
+        id="DishCover"
+        component={DishCover}
+        schema={coverSchema}
+        durationInFrames={1}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ edl: demoEdl, at: 75, title: "Hakka Chilli Paneer" }}
       />
     </>
   );

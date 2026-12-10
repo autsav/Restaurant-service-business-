@@ -90,3 +90,11 @@ export const edlSchema = z.object({
   safeZone: z.object({ left: frames, right: frames, top: frames, bottom: frames }),
 });
 export type Edl = z.infer<typeof edlSchema>;
+
+// Props of the DishCover still: the reel's EDL, the frame to freeze, a title.
+export const coverSchema = z.object({
+  edl: edlSchema,
+  at: frames,
+  title: z.string().min(1),
+});
+export type CoverProps = z.infer<typeof coverSchema>;

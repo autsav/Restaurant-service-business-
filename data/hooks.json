@@ -1,0 +1,11 @@
+{
+  "_comment": "Hook-line templates. Placeholders come only from dish.json facts ({dish}, {restaurant}, {price}, {location}); a template whose placeholder is empty is skipped. No urgency, superlatives or 'new' claims here: those need facts the template can't know.",
+  "templates": [
+    "Have you tried the {dish} at {restaurant}?",
+    "The sound this {dish} makes",
+    "POV: the {dish} just landed",
+    "{price} for this {dish}",
+    "Save this for your next trip to {location}",
+    "How {restaurant} makes their {dish}"
+  ]
+}

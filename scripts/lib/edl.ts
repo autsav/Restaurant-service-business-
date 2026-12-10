@@ -303,6 +303,9 @@ export const buildEdl = (input: EdlInput): Edl => {
   const ctaShot = shots[ctaIdx];
   const voFrom = 6;
   const voFrames = input.voiceover ? Math.ceil(input.voiceover.seconds * FPS) : 0;
+  if (input.voiceover && voFrames <= 0) {
+    throw new TeaserError("INVALID_DISH", "The voiceover file has no duration; is it a valid audio file?");
+  }
   if (input.voiceover && voFrom + voFrames > ctaShot.from) {
     throw new TeaserError(
       "INVALID_DISH",

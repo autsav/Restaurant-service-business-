@@ -1,0 +1,11 @@
+{
+  "restaurant": "Fatt Pundit",
+  "dish": "Crackling Spinach",
+  "price": "£9.50",
+  "location": "Soho, London",
+  "hookLine": "This spinach actually crackles",
+  "voScript": "Crispy spinach, tossed in chaat masala. Listen to that crunch.",
+  "hashtags": ["#londonfood"],
+  "platforms": ["tiktok", "reels", "shorts", "facebook"],
+  "voice": "ai"
+}

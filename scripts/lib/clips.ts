@@ -187,3 +187,16 @@ const isFile = (file: string): boolean => {
     return false;
   }
 };
+
+// Duration in seconds of any media file (e.g. a voiceover), or null.
+export const probeDuration = async (file: string): Promise<number | null> => {
+  try {
+    const { stdout } = await runFf("ffprobe", [
+      "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file,
+    ]);
+    const d = Number(stdout.toString("utf8").trim());
+    return Number.isFinite(d) && d > 0 ? d : null;
+  } catch {
+    return null;
+  }
+};

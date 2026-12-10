@@ -144,7 +144,15 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - Every cut sits within **0.18 frames** of a beat detected again in the *rendered* audio, so there is no AAC offset.
     - SFX events: a whoosh 3 frames before each alternate cut, and a pop on the hero punch-in.
   - *Note:* this click track is very peaky (PLR 16 dB), so loudnorm falls back to its dynamic mode, which compresses a little (the ducking then measures 0.24). Real music (PLR ≈ 10–13 dB) stays in linear mode.
-- [ ] 8. `feat(reel): platform variants + post package`.
+- [x] 8. `feat(reel): platform variants + post package`.
+  - **Files:** `scripts/lib/{dish,copy,package}.ts`, `data/hooks.json`, the `DishCover` composition, and the fixture `dish.json`.
+  - **`dish.json` (zod, strict).** It rejects urgency phrases ("limited time", "hurry"…), unproven superlatives ("best", "#1", "award-winning"…), and "new" without `isNew`. An `audio/vo` file also requires `voice` to be set.
+  - *Result:* the TikTok and Reels packages each contain `video.mp4`, `cover.jpg` (1080×1920; the hero frame at punch-in scale, with the title inside y 240–1680), `caption.txt`, `hashtags.txt` (4 tags), `alt-text.txt`, `posting-checklist.md` and `edl.json`.
+    - The checklist differs per platform: TikTok and Shorts say "pick the frame at 8.7 s"; Reels and Facebook say "upload cover.jpg". It covers the business-safe music library, the AI label (voice = ai), and Trial Reels on Reels.
+    - `hookLines` gives the owner's line, then 6 template lines filled only from dish facts.
+  - *Fixes during validation:*
+    - A `<Freeze>` around the Sequences froze the wrong shot, so the cover now freezes the hero shot directly.
+    - A WAV voiceover went through the video-only probe and got duration 0. Added `probeDuration`, plus an EDL guard (`INVALID_DISH`).
 - [ ] 9. `feat(reel): reel + reel-batch CLIs, manifest, hook variants`.
 - [ ] 10. `feat(reel): optional pixelfx overlay` (off by default).
 - [ ] 11. `feat(reel): optional Rapier hero-drop spike` (with the determinism gate).
