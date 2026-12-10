@@ -132,7 +132,12 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - The CTA plays the 60 frames before hook A, so the loop is seamless.
     - Variant 1 opens on a different clip.
   - *Fix during validation:* a 1.6× low-res guard turned every shot on 720p clips into `hold`. It is now 1.75×: 720p gets the gentle moves and the punch-in, but not the step-crop.
-- [ ] 6. `feat(reel): DishReel composition`. Shots, hook, captions and CTA.
+- [x] 6. `feat(reel): DishReel composition`. Shots, hook, captions and CTA. `src/reel/DishReel.tsx` and `src/reel/layers/*`; the Inter loading moved to `src/fonts.ts` (shared with Teaser); `renderTeasers` is now a thin wrapper over a generic `renderStaged`.
+  - *Result:* the TikTok fixture EDL renders to h264 High, 1080×1920, yuv420p, 30/1, 420 frames, 14.000 s, with AAC (clip sound).
+    - Stills at 0, 255 and 400 show the hook (top of the safe zone, from frame 0), the dish + price label in the hero shot, and the "Find it at / Fatt Pundit" CTA.
+    - The loop seam (frames 418 → 419 → 0) continues the same motion at the same scale.
+    - `npx remotion compositions` lists Teaser and DishReel. The Studio demo (a photo with contain + blurred background, punch-in) renders.
+    - Teaser frame 100 is unchanged.
 - [ ] 7. `feat(reel): audio mix + loudness`. Bed, voiceover ducking, ASMR, SFX on cuts, and −14 LUFS.
 - [ ] 8. `feat(reel): platform variants + post package`.
 - [ ] 9. `feat(reel): reel + reel-batch CLIs, manifest, hook variants`.

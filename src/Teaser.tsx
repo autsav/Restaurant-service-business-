@@ -1,6 +1,3 @@
-import inter600 from "@fontsource/inter/files/inter-latin-600-normal.woff2";
-import inter800 from "@fontsource/inter/files/inter-latin-800-normal.woff2";
-import { loadFont } from "@remotion/fonts";
 import { fitTextOnNLines } from "@remotion/layout-utils";
 import { Audio } from "@remotion/media";
 import React, { useEffect, useState } from "react";
@@ -14,15 +11,8 @@ import {
   useDelayRender,
   useVideoConfig,
 } from "remotion";
+import { fontFamily, fontsLoaded } from "./fonts";
 import type { TeaserProps } from "./schema";
-
-// Inter is bundled from local files (not Google Fonts), so a render makes
-// no network calls at all.
-const fontFamily = "Inter";
-const fontsLoaded = Promise.all([
-  loadFont({ family: fontFamily, url: inter600, weight: "600" }),
-  loadFont({ family: fontFamily, url: inter800, weight: "800" }),
-]);
 
 // Safe margins that keep text clear of the Instagram UI.
 const SAFE_X = 80;

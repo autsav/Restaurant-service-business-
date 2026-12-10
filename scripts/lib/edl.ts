@@ -317,12 +317,12 @@ export const buildEdl = (input: EdlInput): Edl => {
         ? captionChunks(input.voScript, voFrom, voFrames)
         : [],
     label: hero
-      ? { from: hero.from, durationInFrames: hero.durationInFrames, text: input.price ? `${input.dish} · ${input.price}` : input.dish }
+      ? { from: hero.from, durationInFrames: hero.durationInFrames, text: input.dish, sub: input.price }
       : null,
     cta: {
       from: ctaShot.from,
       durationInFrames: ctaShot.durationInFrames,
-      text: input.cta.trim() !== "" ? input.cta.trim() : `${platform.ctaVerb} ${input.restaurant}`,
+      text: input.cta.trim() !== "" ? input.cta.trim() : platform.ctaVerb,
     },
     restaurant: input.restaurant,
   };

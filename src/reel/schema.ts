@@ -58,7 +58,10 @@ export const edlSchema = z.object({
   text: z.object({
     hook: timedText,
     captions: z.array(timedText),
-    label: timedText.nullable(), // dish name + price, during the hero shot
+    // Dish name (big) + price (small, "" = none), during the hero shot.
+    label: timedText.extend({ sub: z.string() }).nullable(),
+    // CTA: `text` is the small lead-in ("Find it at"); the restaurant name
+    // is the big line under it.
     cta: timedText,
     restaurant: z.string().min(1),
   }),

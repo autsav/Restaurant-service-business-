@@ -1,5 +1,8 @@
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
+import { calculateDishReelMetadata, DishReel } from "./reel/DishReel";
+import { demoEdl } from "./reel/demo";
+import { edlSchema } from "./reel/schema";
 import { teaserSchema } from "./schema";
 import { Teaser } from "./Teaser";
 
@@ -22,6 +25,17 @@ export const RemotionRoot: React.FC = () => {
           photo: "chilli-paneer.webp",
           audio: "",
         }}
+      />
+      <Composition
+        id="DishReel"
+        component={DishReel}
+        schema={edlSchema}
+        calculateMetadata={calculateDishReelMetadata}
+        durationInFrames={demoEdl.durationInFrames}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={demoEdl}
       />
     </>
   );

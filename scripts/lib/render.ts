@@ -81,15 +81,45 @@ export type RenderResult =
   | { ok: true; output: string; durationMs: number }
   | { ok: false; error: TeaserError; durationMs: number };
 
-// The dataset-render pattern: bundle once, then selectComposition() +
-// renderMedia() per job, one at a time. Calls `onResult` after each job.
-//
-// Photos and audio live outside public/, so they are copied into a temporary
-// staging dir that becomes the bundle's publicDir. The composition loads them
-// with staticFile(). The originals are never touched.
+// A render of any composition. `props` receives `stage`, which copies a file
+// on disk into the bundle's public dir and returns the name to staticFile().
+export type StagedJob = {
+  compositionId: string;
+  output: string;
+  props: (stage: (file: string) => string) => Record<string, unknown>;
+  // Called after a successful render, with the serve URL (e.g. for stills).
+  after?: (ctx: { serveUrl: string; inputProps: Record<string, unknown> }) => Promise<void>;
+};
+
+// Teaser jobs: the photo and audio of each lead are staged.
 export const renderTeasers = async (
   jobs: RenderJob[],
   onResult: (job: RenderJob, result: RenderResult) => void,
+): Promise<void> =>
+  renderStaged(
+    jobs.map((job) => ({
+      compositionId: "Teaser",
+      output: job.output,
+      props: (stage): TeaserProps => ({
+        restaurant: job.lead.restaurant,
+        dish: job.lead.dish,
+        price: job.lead.price,
+        photo: stage(job.lead.photo),
+        audio: job.lead.audio === "" ? "" : stage(job.lead.audio),
+      }),
+    })),
+    (i, result) => onResult(jobs[i], result),
+  );
+
+// The dataset-render pattern: bundle once, then selectComposition() +
+// renderMedia() per job, one at a time. Calls `onResult` after each job.
+//
+// Inputs live outside public/, so they are copied into a temporary staging
+// dir that becomes the bundle's publicDir. Compositions load them with
+// staticFile(). The originals are never touched.
+export const renderStaged = async (
+  jobs: StagedJob[],
+  onResult: (index: number, result: RenderResult) => void,
 ): Promise<void> => {
   if (jobs.length === 0) {
     return;
@@ -97,7 +127,8 @@ export const renderTeasers = async (
   const stagingDir = mkdtempSync(path.join(tmpdir(), "teaser-assets-"));
   let serveUrl: string | null = null;
   try {
-    const props = jobs.map((job) => stageAssets(job.lead, stagingDir));
+    const stage = (file: string) => stageFile(file, stagingDir);
+    const props = jobs.map((job) => job.props(stage));
 
     let bundleError: TeaserError | null = null;
     try {
@@ -113,22 +144,18 @@ export const renderTeasers = async (
     for (let i = 0; i < jobs.length; i++) {
       const started = Date.now();
       if (serveUrl === null) {
-        onResult(jobs[i], {
-          ok: false,
-          error: bundleError as TeaserError,
-          durationMs: 0,
-        });
+        onResult(i, { ok: false, error: bundleError as TeaserError, durationMs: 0 });
         continue;
       }
       try {
-        await renderOne(serveUrl, props[i], jobs[i].output);
-        onResult(jobs[i], {
-          ok: true,
-          output: jobs[i].output,
-          durationMs: Date.now() - started,
-        });
+        await renderOne(serveUrl, jobs[i].compositionId, props[i], jobs[i].output);
+        const after = jobs[i].after;
+        if (after) {
+          await after({ serveUrl, inputProps: props[i] });
+        }
+        onResult(i, { ok: true, output: jobs[i].output, durationMs: Date.now() - started });
       } catch (err) {
-        onResult(jobs[i], {
+        onResult(i, {
           ok: false,
           error: toTeaserError(err, "RENDER_FAILED"),
           durationMs: Date.now() - started,
@@ -143,19 +170,21 @@ export const renderTeasers = async (
   }
 };
 
+// Only set where Remotion can't download its own browser (see README).
+export const browserExecutable = (): string | null =>
+  process.env.REMOTION_BROWSER_EXECUTABLE || null;
+
 const renderOne = async (
   serveUrl: string,
-  inputProps: TeaserProps,
+  id: string,
+  inputProps: Record<string, unknown>,
   output: string,
 ): Promise<void> => {
-  // Only set where Remotion can't download its own browser (see README).
-  const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE || null;
-
   const composition = await selectComposition({
     serveUrl,
-    id: "Teaser",
+    id,
     inputProps,
-    browserExecutable,
+    browserExecutable: browserExecutable(),
     logLevel: "error",
   });
 
@@ -176,7 +205,7 @@ const renderOne = async (
       imageFormat: "jpeg",
       outputLocation: partial,
       overwrite: true,
-      browserExecutable,
+      browserExecutable: browserExecutable(),
       // No key: a key would send a usage event over the network at render time.
       licenseKey: null,
       logLevel: "error",
@@ -187,17 +216,8 @@ const renderOne = async (
   }
 };
 
-// Copies the lead's photo/audio into the staging dir and returns the
-// composition props that point at them. Names are derived from the absolute
-// path, so a file shared by several rows is copied once.
-const stageAssets = (lead: Lead, stagingDir: string): TeaserProps => ({
-  restaurant: lead.restaurant,
-  dish: lead.dish,
-  price: lead.price,
-  photo: stageFile(lead.photo, stagingDir),
-  audio: lead.audio === "" ? "" : stageFile(lead.audio, stagingDir),
-});
-
+// Names are derived from the absolute path, so a file shared by several
+// jobs is copied once.
 const stageFile = (file: string, stagingDir: string): string => {
   const abs = path.resolve(file);
   const name =
