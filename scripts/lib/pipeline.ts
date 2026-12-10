@@ -32,6 +32,7 @@ export type DishOptions = {
   dryRun: boolean;
   force: boolean;
   loudness: boolean;
+  overlay?: boolean; // optional pixelfx sparkle (off by default)
 };
 
 export type OutputResult = {
@@ -114,6 +115,7 @@ export const runDish = async (
             photos: dish.photos.map((p) => ({ src: stage(p.file), width: p.width, height: p.height })),
             sfx: { whoosh: stage(SFX.whoosh), pop: stage(SFX.pop) },
             variant: shotVariant,
+            overlay: opts.overlay === true,
           }),
       });
     }

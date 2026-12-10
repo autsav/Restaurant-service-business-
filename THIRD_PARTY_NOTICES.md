@@ -16,9 +16,9 @@ This project reimplements ideas from, or optionally uses, the projects below. Se
 
 ## pixelfx (optional)
 
-- Source: https://github.com/patch-gg/pixelfx
+- Source: https://github.com/patch-gg/pixelfx at commit 5294518ce7c72e48b6100a744596e0acf57f2826 (npm git dependency)
 - Licence: MIT, Copyright (c) 2026 Patch
-- Use: the optional overlay layer. The Patch Pixel font is not used.
+- Use: the optional overlay layer (`collect-burst`, which adapts Sprite Fusion's MIT effects by Hugo Duprez; see pixelfx's NOTICE.md). The Patch Pixel font is not used.
 
 ## React Three Rapier (optional)
 

@@ -17,6 +17,7 @@
     "@remotion/media": "4.0.545",
     "@remotion/renderer": "4.0.545",
     "csv-parse": "7.0.3",
+    "pixelfx": "github:patch-gg/pixelfx#5294518ce7c72e48b6100a744596e0acf57f2826",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.545",

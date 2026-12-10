@@ -1,7 +1,7 @@
 // Dish reels: one dish folder -> one ready-to-post package per platform.
 //   npm run reel -- --dish in/<restaurant>/<dish> [--platforms tiktok,reels]
 //                   [--variants 2 --vary hook|shot] [--dry-run] [--force]
-//                   [--no-loudness] [--out out]
+//                   [--no-loudness] [--overlay] [--out out]
 //   npm run reel -- --edl out/<restaurant>/<dish>/<platform>   (re-render an edited edl.json)
 // One JSON line per output on stdout (errors on stderr). Exit 0 = all ok,
 // 1 = something failed, 2 = bad arguments.
@@ -26,6 +26,7 @@ const main = async (): Promise<number> => {
         "dry-run": { type: "boolean", default: false },
         force: { type: "boolean", default: false },
         "no-loudness": { type: "boolean", default: false },
+        overlay: { type: "boolean", default: false },
       },
       strict: true,
       allowPositionals: false,
@@ -83,6 +84,7 @@ const main = async (): Promise<number> => {
         dryRun: flags["dry-run"] === true,
         force: flags.force === true,
         loudness: !flags["no-loudness"],
+        overlay: flags.overlay === true,
       },
       (r) => {
         results.push(r);

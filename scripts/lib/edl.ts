@@ -1,6 +1,6 @@
 import { type PlatformSpec, SAFE_ZONE } from "../../data/platforms";
 import { recipeMaxScale } from "../../src/reel/recipes";
-import type { Edl, RecipeId, Shot, TimedText } from "../../src/reel/schema";
+import type { Edl, Overlay, RecipeId, Shot, TimedText } from "../../src/reel/schema";
 import type { BeatGrid, ClipScores } from "./analyse";
 import type { ClipInfo } from "./clips";
 import { TeaserError } from "./errors";
@@ -41,7 +41,12 @@ export type EdlInput = {
   photos: EdlPhoto[];
   sfx: { whoosh: string; pop: string } | null;
   variant: number; // 0 = best hook moment; 1, 2 = next best (A/B tests)
+  overlay?: boolean; // optional pixelfx sparkle on the hero accent (off by default)
 };
+
+// Where the food usually sits in a cover-fitted phone clip. Overlays stay out.
+export const FOOD_BOX = { x: 0.08, y: 0.3, w: 0.84, h: 0.4 };
+const SPARKLE_FRAMES = 41; // collect-burst runs 1.35 s
 
 const HOOK_ANCHOR = 6; // hook A's action peak sits 0.2 s in
 const IMPACT_GAP_BEATS = 16;
@@ -358,6 +363,28 @@ export const buildEdl = (input: EdlInput): Edl => {
     },
     beats: range(0, n + 1).map(beatFrame),
     safeZone: { ...SAFE_ZONE },
+    overlay: input.overlay && hero ? sparkleOverlay(hero) : null,
+  };
+};
+
+// One sparkle bursting up from the top edge of the food box as the hero's
+// punch-in lands (or at the hero's start), seeded by the hero's position.
+const sparkleOverlay = (hero: Shot): Overlay => {
+  const at = hero.from + (hero.accents[0] ?? 0);
+  return {
+    foodBox: { ...FOOD_BOX },
+    effects: [
+      {
+        effect: "sparkle",
+        from: at,
+        durationInFrames: Math.max(1, Math.min(SPARKLE_FRAMES, hero.from + hero.durationInFrames - at)),
+        x: 0.5,
+        y: FOOD_BOX.y,
+        pixel: 5,
+        opacity: 0.85,
+        seed: hero.from,
+      },
+    ],
   };
 };
 

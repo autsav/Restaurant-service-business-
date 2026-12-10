@@ -3,6 +3,7 @@ import { AbsoluteFill, type CalculateMetadataFunction, Freeze, Sequence } from "
 import { AudioMix } from "./layers/AudioMix";
 import { Captions, LowerText } from "./layers/Captions";
 import { HookText } from "./layers/HookText";
+import { PixelFxLayer } from "./layers/PixelFx";
 import { ShotLayer } from "./layers/Shot";
 import { baseText, clampLines, useFittedFontSize } from "./layers/text";
 import type { CoverProps, Edl } from "./schema";
@@ -17,6 +18,8 @@ export const DishReel: React.FC<Edl> = (edl) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <ReelShots edl={edl} />
+
+      {edl.overlay ? <PixelFxLayer overlay={edl.overlay} /> : null}
 
       <Sequence from={text.hook.from} durationInFrames={text.hook.durationInFrames} name="Hook text" layout="none">
         <HookText hook={text.hook} top={safeZone.top} />

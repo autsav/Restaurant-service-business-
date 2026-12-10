@@ -173,7 +173,17 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
   - *Fix during validation (loudness):*
     - Root cause: the mix's peak-to-loudness ratio was 17.7 dB (−21.6 LUFS, −3.9 dBTP). −14 LUFS with ≤ −1 dBTP only allows about 13 dB, so ffmpeg's loudnorm fell back to dynamic mode and missed (−15.1 LUFS / −0.7 dBTP on 3 platforms).
     - The bundled ffmpeg has no limiter. Added `analysis/master.py`: a BS.1770 meter (pyloudnorm 0.1.1), exact gain, and a 4× oversampled lookahead true-peak limiter at −1.5 dBTP, iterated 3×. If AAC overshoots, the ceiling is lowered and the master runs once more. The video stream is copied.
-- [ ] 10. `feat(reel): optional pixelfx overlay` (off by default).
+- [x] 10. `feat(reel): optional pixelfx overlay` (off by default).
+  - **Files:** `src/reel/layers/PixelFx.tsx`, `src/reel/pixelfx.d.ts`, `overlay` in the EDL schema (nullable, default null, so older `edl.json` files still parse), `--overlay` on `reel`.
+  - pixelfx is installed as a git dependency pinned to commit 5294518 (it is not on npm).
+  - **Design:**
+    - One gold `collect-burst` sparkle at the hero's punch-in, origin on the top edge of the food box.
+    - Every frame rebuilds the effect from its seed and steps it to the current frame.
+    - Pixels inside the food box (x 0.08–0.92, y 0.30–0.70) are cleared, and opacity is at most 0.85.
+  - *Result:*
+    - Frame 275, rendered first and again last (out of order), is byte-identical.
+    - Against the same EDL with `overlay: null`, frames 258, 262 and 275 change 57k, 63k and 15k pixels, with **0 inside the food box**. Stills checked by eye.
+    - Without `--overlay`, `overlay` is null (dry run OK); an older `reels/edl.json` parses with `overlay = null`. tsc is clean.
 - [ ] 11. `feat(reel): optional Rapier hero-drop spike` (with the determinism gate).
 - [ ] 12. `feat(extras): optional Manim price card`.
 - [ ] 13. `docs: retention playbook, measurement loop, README`.

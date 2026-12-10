@@ -9,7 +9,7 @@ Checked on 2026-12-10.
 | [librosa](https://github.com/librosa/librosa) | ISC | Beat grid, tempo, onsets, RMS (finds ASMR peaks) | **Core** | `analysis/beats.py` (Python, run with `uv`) |
 | [Video ShotCraft](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 | Beat-sync method and shot-recipe ideas | **Core (ported)** | `src/reel/recipes.ts`, `scripts/lib/edl.ts` |
 | [React Three Rapier](https://github.com/pmndrs/react-three-rapier) | MIT | Optional 3D "hero drop" shot | Optional, off | `src/reel/layers/HeroDrop.tsx` |
-| [pixelfx](https://github.com/patch-gg/pixelfx) | MIT | Optional steam/sparkle overlay | Optional, off | `src/reel/layers/PixelFx.tsx` |
+| [pixelfx](https://github.com/patch-gg/pixelfx) | MIT | Optional sparkle overlay | Optional, off | `src/reel/layers/PixelFx.tsx` |
 | [Manim](https://github.com/ManimCommunity/manim) | MIT | Optional offline price/portion card | Optional, offline | `extras/manim/` |
 | [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) | Code MIT, docs/prompts CC BY-NC 4.0 | Pacing reference only | Reference | `docs/retention-playbook.md` (our own words) |
 | [Blender MCP](https://github.com/ahujasid/mcp-for-blender) | GPL-3.0 (v2.4.0+) | Manual backdrop plates on a desktop | Reference / manual | This page only |
@@ -43,8 +43,10 @@ Recipes that need filters, blur, glow, colour or motion blur on the picture are 
 - **Risk:** physics engines step forward in time, but Remotion renders frames in any order. The layer has to re-simulate from frame 0 for every frame with a fixed `timeStep`, or replay baked positions.
 - **Gate:** rendering the same frame twice must give byte-identical output. If it fails, the layer is dropped.
 
-### pixelfx: steam and sparkle overlays
+### pixelfx: sparkle overlay
 
+- Installed as a git dependency pinned to commit `5294518` (it is not on npm). Turn it on with `npm run reel -- --dish … --overlay`.
+- One effect is used: `pickups/collect-burst`, recoloured warm gold, which bursts above the food as the hero's punch-in lands. pixelfx has no food-like steam (its smoke effects are game explosions), so steam was dropped.
 - Its effects are stateful (`fx.update(dt)`). The layer rebuilds the effect from its seed and steps it to the current frame, so output depends only on the frame number.
 - It draws on its own layer, outside the shot's "food box", with capped opacity.
 - The Patch Pixel font is not MIT and is not used.

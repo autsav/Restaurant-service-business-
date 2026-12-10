@@ -40,6 +40,28 @@ export const shotSchema = z.object({
 });
 export type Shot = z.infer<typeof shotSchema>;
 
+// Optional pixelfx overlay (off by default). Each effect is drawn on its own
+// layer; pixels inside `foodBox` are cleared, so it never covers the food.
+export const OVERLAY_EFFECTS = ["sparkle"] as const;
+const share = z.number().min(0).max(1);
+export const overlaySchema = z.object({
+  // Where the food is, as shares of the frame. The overlay stays out of it.
+  foodBox: z.object({ x: share, y: share, w: share, h: share }),
+  effects: z.array(
+    z.object({
+      effect: z.enum(OVERLAY_EFFECTS),
+      from: frames,
+      durationInFrames: z.number().int().positive(),
+      x: share, // effect origin, shares of the frame
+      y: share,
+      pixel: z.number().int().min(2).max(12), // screen px per effect pixel
+      opacity: z.number().min(0).max(0.85),
+      seed: z.number().int(),
+    }),
+  ),
+});
+export type Overlay = z.infer<typeof overlaySchema>;
+
 const timedText = z.object({
   from: frames,
   durationInFrames: z.number().int().positive(),
@@ -88,6 +110,7 @@ export const edlSchema = z.object({
   // Beat frames in video time (for checks and Studio overlays).
   beats: z.array(frames),
   safeZone: z.object({ left: frames, right: frames, top: frames, bottom: frames }),
+  overlay: overlaySchema.nullable().default(null),
 });
 export type Edl = z.infer<typeof edlSchema>;
 
