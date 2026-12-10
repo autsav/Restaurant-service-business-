@@ -138,7 +138,12 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - The loop seam (frames 418 → 419 → 0) continues the same motion at the same scale.
     - `npx remotion compositions` lists Teaser and DishReel. The Studio demo (a photo with contain + blurred background, punch-in) renders.
     - Teaser frame 100 is unchanged.
-- [ ] 7. `feat(reel): audio mix + loudness`. Bed, voiceover ducking, ASMR, SFX on cuts, and −14 LUFS.
+- [x] 7. `feat(reel): audio mix + loudness`. Bed, voiceover ducking, ASMR, SFX on cuts, and −14 LUFS. `src/reel/layers/AudioMix.tsx`, `scripts/lib/loudness.ts`, `scripts/make-sfx.ts` (our own synthesised CC0 whoosh/pop in `assets/sfx/`), and a fake-voice fixture.
+  - *Result:* the TikTok fixture with VO and SFX goes from −20.3 LUFS / −3.9 dBTP to **−14.85 LUFS / −1.28 dBTP** (gate: −14 ± 1, ≤ −1).
+    - Bed clicks during the voiceover sit at **0.344×** the level after it in the raw mix (target 0.35).
+    - Every cut sits within **0.18 frames** of a beat detected again in the *rendered* audio, so there is no AAC offset.
+    - SFX events: a whoosh 3 frames before each alternate cut, and a pop on the hero punch-in.
+  - *Note:* this click track is very peaky (PLR 16 dB), so loudnorm falls back to its dynamic mode, which compresses a little (the ducking then measures 0.24). Real music (PLR ≈ 10–13 dB) stays in linear mode.
 - [ ] 8. `feat(reel): platform variants + post package`.
 - [ ] 9. `feat(reel): reel + reel-batch CLIs, manifest, hook variants`.
 - [ ] 10. `feat(reel): optional pixelfx overlay` (off by default).

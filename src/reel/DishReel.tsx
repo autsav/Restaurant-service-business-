@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, type CalculateMetadataFunction, Sequence } from "remotion";
+import { AudioMix } from "./layers/AudioMix";
 import { Captions, LowerText } from "./layers/Captions";
 import { HookText } from "./layers/HookText";
 import { ShotLayer } from "./layers/Shot";
@@ -47,6 +48,8 @@ export const DishReel: React.FC<Edl> = (edl) => {
           min={64}
         />
       </Sequence>
+
+      <AudioMix audio={edl.audio} duck={(f) => duckAt(edl, f)} />
     </AbsoluteFill>
   );
 };

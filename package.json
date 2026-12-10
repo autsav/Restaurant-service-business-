@@ -39,7 +39,8 @@
     "lint": "eslint src && tsc",
     "teaser": "tsx scripts/teaser.ts",
     "batch": "tsx scripts/batch.ts",
-    "fixtures": "tsx scripts/make-fixtures.ts"
+    "fixtures": "tsx scripts/make-fixtures.ts",
+    "sfx": "tsx scripts/make-sfx.ts"
   },
   "allowScripts": {
     "esbuild": false

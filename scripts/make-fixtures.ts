@@ -12,6 +12,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { runFf, writeChunk } from "./lib/ffmpeg";
+import { mulberry32, writeWav } from "./lib/wav";
 
 const ROOT = path.resolve("tests/fixtures/reel/demo");
 const FPS = 30;
@@ -20,6 +21,9 @@ const H = 1280;
 
 // Music bed: 120 BPM, first beat at 0.25 s, accent (downbeat) every 4 beats.
 const BED = { bpm: 120, t0: 0.25, seconds: 40, sampleRate: 44100 };
+
+// Voiceover stand-in: speech-band "syllables" (no real voice needed for tests).
+const VO_SECONDS = 3.4;
 
 // Clips: each has one "action peak" (fast motion + a loud burst) at `peak` s.
 const CLIPS = [
@@ -36,6 +40,7 @@ const main = async () => {
   const tmp = mkdtempSync(path.join(tmpdir(), "reel-fixtures-"));
   try {
     writeWav(path.join(ROOT, "audio/bed.wav"), BED.sampleRate, clickTrack());
+    writeWav(path.join(ROOT, "audio/vo.wav"), 48000, fakeVoice(VO_SECONDS));
     for (const [i, clip] of CLIPS.entries()) {
       const wav = path.join(tmp, `clip-${i}.wav`);
       writeWav(wav, 48000, clipAudio(clip.seconds, clip.peak));
@@ -53,6 +58,7 @@ const main = async () => {
   }
   const expected = {
     bed: { bpm: BED.bpm, t0: BED.t0, period, downbeatEvery: 4, beats },
+    vo: { seconds: VO_SECONDS },
     clips: CLIPS.map((c) => ({ name: c.name, seconds: c.seconds, peak: c.peak })),
   };
   writeFileSync(path.join(ROOT, "expected.json"), JSON.stringify(expected, null, 2) + "\n");
@@ -102,27 +108,20 @@ const clipAudio = (seconds: number, peak: number): Float32Array => {
   return out;
 };
 
-const writeWav = (file: string, sampleRate: number, samples: Float32Array) => {
-  const data = Buffer.alloc(samples.length * 2);
-  for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    data.writeInt16LE(Math.round(s * 32767), i * 2);
+// Syllable-rate (5 Hz) bursts of a 180 Hz buzz with harmonics, like speech
+// energy, with short pauses. Only its level and timing matter in tests.
+const fakeVoice = (seconds: number): Float32Array => {
+  const sr = 48000;
+  const out = new Float32Array(Math.round(sr * seconds));
+  for (let i = 0; i < out.length; i++) {
+    const t = i / sr;
+    const syllable = Math.max(0, Math.sin(2 * Math.PI * 2.5 * t)) ** 0.5;
+    const pause = t % 1.2 > 1.05 ? 0 : 1;
+    let v = 0;
+    for (let h = 1; h <= 6; h++) v += Math.sin(2 * Math.PI * 180 * h * t) / h;
+    out[i] = 0.25 * syllable * pause * v;
   }
-  const header = Buffer.alloc(44);
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + data.length, 4);
-  header.write("WAVE", 8);
-  header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // mono
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write("data", 36);
-  header.writeUInt32LE(data.length, 40);
-  writeFileSync(file, Buffer.concat([header, data]));
+  return out;
 };
 
 // ---------- video ----------
@@ -231,14 +230,6 @@ const encodePng = (rgb: Buffer, w: number, h: number): Buffer => {
 };
 
 // ---------- utils ----------
-
-const mulberry32 = (seed: number) => () => {
-  seed |= 0;
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6;
 
