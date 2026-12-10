@@ -1,0 +1,89 @@
+import { z } from "zod";
+
+// The edit decision list (EDL) for one reel on one platform. The pipeline
+// writes it to out/<restaurant>/<dish>/<platform>/edl.json, where a person
+// can tweak it and re-render. DishReel renders it with no further decisions.
+// All times are frames at 30 fps; `src` values are staged file names.
+
+export const RECIPES = ["push-in", "pull-out", "drift", "punch-in", "step-crop", "hold"] as const;
+export const recipeSchema = z.enum(RECIPES);
+export type RecipeId = z.infer<typeof recipeSchema>;
+
+const frames = z.number().int().min(0);
+
+export const shotSchema = z.object({
+  from: frames,
+  durationInFrames: z.number().int().positive(),
+  role: z.enum(["hook", "body", "hero", "cta"]),
+  source: z.discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("clip"),
+      src: z.string().min(1),
+      // Source frame shown at the shot's first frame (normalised clip, 30 fps).
+      trimBefore: frames,
+      playbackRate: z.number().min(0.5).max(1),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      // Clip sound level for this shot (the ASMR layer), 0..1.
+      volume: z.number().min(0).max(1),
+    }),
+    z.object({
+      kind: z.literal("photo"),
+      src: z.string().min(1),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    }),
+  ]),
+  recipe: recipeSchema,
+  // Shot-local frames where the recipe acts (punch-in snap, step-crop steps).
+  accents: z.array(frames),
+});
+export type Shot = z.infer<typeof shotSchema>;
+
+const timedText = z.object({
+  from: frames,
+  durationInFrames: z.number().int().positive(),
+  text: z.string().min(1),
+});
+export type TimedText = z.infer<typeof timedText>;
+
+export const edlSchema = z.object({
+  version: z.literal(1),
+  platform: z.enum(["tiktok", "reels", "shorts", "facebook"]),
+  fps: z.literal(30),
+  width: z.literal(1080),
+  height: z.literal(1920),
+  durationInFrames: z.number().int().positive(),
+  shots: z.array(shotSchema).min(1),
+  text: z.object({
+    hook: timedText,
+    captions: z.array(timedText),
+    label: timedText.nullable(), // dish name + price, during the hero shot
+    cta: timedText,
+    restaurant: z.string().min(1),
+  }),
+  audio: z.object({
+    bed: z
+      .object({
+        src: z.string().min(1),
+        startFrom: frames, // frame of the bed track that plays at video frame 0
+        volume: z.number().min(0).max(1),
+      })
+      .nullable(),
+    voiceover: z
+      .object({
+        src: z.string().min(1),
+        from: frames,
+        durationInFrames: z.number().int().positive(),
+        volume: z.number().min(0).max(1),
+      })
+      .nullable(),
+    sfx: z.array(z.object({ src: z.string().min(1), from: frames, volume: z.number().min(0).max(1) })),
+    // While the voiceover plays, bed and clip sound drop to this share.
+    duck: z.number().min(0).max(1),
+  }),
+  // Beat frames in video time (for checks and Studio overlays).
+  beats: z.array(frames),
+  safeZone: z.object({ left: frames, right: frames, top: frames, bottom: frames }),
+});
+export type Edl = z.infer<typeof edlSchema>;

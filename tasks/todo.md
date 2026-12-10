@@ -113,7 +113,25 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     A clip with a 90° display matrix comes out upright (1280×720). A VFR clip comes out CFR (181 frames for 6.03 s).
 - [x] 4. `feat(analysis): clip motion, sharpness and ASMR scoring + cache`. `analysis/clip_scores.py` + `scripts/lib/analyse.ts` (zod-checked, cached by content hash in `out/.cache/analysis/`).
   - *Result:* the motion-burst centre and the sound-onset peak match the known peak in all 4 fixture clips. Motion is within 17 ms (half a frame); onset is exact. The first run takes 3.7 s for 4 clips and 6.2 s for the bed; cached runs take 2 ms and 28 ms. A missing `uv` gives `ANALYSIS_FAILED` with install advice.
-- [ ] 5. `feat(reel): shot recipes + EDL builder`. `src/reel/recipes.ts`, `src/reel/schema.ts` and `scripts/lib/edl.ts`.
+- [x] 5. `feat(reel): shot recipes + EDL builder`. `src/reel/recipes.ts`, `src/reel/schema.ts`, `scripts/lib/edl.ts` and `data/platforms.ts`.
+  - *Result on fixtures (120 BPM):*
+
+    | Platform | Length | Shots |
+    |---|---|---|
+    | TikTok | 14.0 s | 8 |
+    | Reels | 24.0 s | 13 |
+    | Shorts | 26.0 s | 14 |
+    | Facebook | 24.0 s | 13 |
+
+    For every platform:
+    - All cuts are on beat frames (0 off-beat).
+    - The first cut is at 1.0 s.
+    - Two builds are byte-identical.
+    - The EDL passes the zod schema.
+    - Hook A puts clip-4's peak 0.2 s in, and the hero puts clip-2's peak on its punch-in beat (±1 frame).
+    - The CTA plays the 60 frames before hook A, so the loop is seamless.
+    - Variant 1 opens on a different clip.
+  - *Fix during validation:* a 1.6× low-res guard turned every shot on 720p clips into `hold`. It is now 1.75×: 720p gets the gentle moves and the punch-in, but not the step-crop.
 - [ ] 6. `feat(reel): DishReel composition`. Shots, hook, captions and CTA.
 - [ ] 7. `feat(reel): audio mix + loudness`. Bed, voiceover ducking, ASMR, SFX on cuts, and −14 LUFS.
 - [ ] 8. `feat(reel): platform variants + post package`.
