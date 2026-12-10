@@ -84,7 +84,11 @@ const parseCached = <T>(file: string, schema: z.ZodType<T>, source: string): T =
 };
 
 // `uv run` keeps the Python deps pinned in analysis/uv.lock.
-const runPython = (script: string, args: string[]): Promise<string> =>
+export const runPython = (
+  script: string,
+  args: string[],
+  code: "ANALYSIS_FAILED" | "LOUDNESS_FAILED" = "ANALYSIS_FAILED",
+): Promise<string> =>
   new Promise((resolve, reject) => {
     const project = path.resolve("analysis");
     const child = spawn(
@@ -99,23 +103,23 @@ const runPython = (script: string, args: string[]): Promise<string> =>
     child.on("error", (e) =>
       reject(
         new TeaserError(
-          "ANALYSIS_FAILED",
+          code,
           `Could not start uv (${e.message}). Install it: https://docs.astral.sh/uv/`,
         ),
       ),
     );
-    child.on("close", (code) => {
-      if (code === 0) {
+    child.on("close", (exit) => {
+      if (exit === 0) {
         resolve(Buffer.concat(out).toString("utf8"));
         return;
       }
       const stderr = Buffer.concat(err).toString("utf8").trim();
-      let message = stderr.split("\n").pop() || `${script} exited with ${code}`;
+      let message = stderr.split("\n").pop() || `${script} exited with ${exit}`;
       try {
         message = (JSON.parse(message) as { message?: string }).message ?? message;
       } catch {
         // not our JSON line; keep the raw last line
       }
-      reject(new TeaserError("ANALYSIS_FAILED", message));
+      reject(new TeaserError(code, message));
     });
   });

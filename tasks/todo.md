@@ -153,7 +153,26 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
   - *Fixes during validation:*
     - A `<Freeze>` around the Sequences froze the wrong shot, so the cover now freezes the hero shot directly.
     - A WAV voiceover went through the video-only probe and got duration 0. Added `probeDuration`, plus an EDL guard (`INVALID_DISH`).
-- [ ] 9. `feat(reel): reel + reel-batch CLIs, manifest, hook variants`.
+- [x] 9. `feat(reel): reel + reel-batch CLIs, manifest, hook variants`.
+  - **Files:** `scripts/{reel,reel-batch}.ts`, `scripts/lib/pipeline.ts`, `analysis/master.py` (new loudness master), `scripts/lib/loudness.ts`.
+  - **Flags:** `--dish`, `--edl` (re-render an edited `edl.json`), `--platforms`, `--variants 1–3`, `--vary hook|shot`, `--out`, `--dry-run`, `--force`, `--no-loudness`. Variant folders are `<platform>`, `<platform>-b` and `<platform>-c`.
+  - *Result:* a full run of 4 platforms takes 3 m 46 s, exit 0. With system ffmpeg ebur128:
+
+    | Platform | Length | Loudness | Peak |
+    |---|---|---|---|
+    | TikTok | 14.0 s | −14.0 LUFS | −1.1 dBTP |
+    | Reels | 24 s | −14.2 LUFS | −1.1 dBTP |
+    | Shorts | 26 s | −14.3 LUFS | −1.1 dBTP |
+    | Facebook | 24 s | −14.2 LUFS | −1.1 dBTP |
+
+    All 4 are h264 High, 1080×1920, yuv420p and 30 fps, and each package has 8 files.
+    - A re-run skips all 4 in 0.9 s; `--force` re-renders them.
+    - `--edl` with an edited hook re-renders and shows the new text. A bad `edl.json` or a missing folder gives INVALID_ARGS and exit 2.
+    - `--variants 2 --vary shot` writes `tiktok` and `tiktok-b`.
+    - `reel-batch` with two dishes renders both; a re-run skips both. Bad rows fail on their own row (INVALID_ROW / INVALID_DISH) without stopping the batch, exit 1. `out/reels-manifest.json` lists every row.
+  - *Fix during validation (loudness):*
+    - Root cause: the mix's peak-to-loudness ratio was 17.7 dB (−21.6 LUFS, −3.9 dBTP). −14 LUFS with ≤ −1 dBTP only allows about 13 dB, so ffmpeg's loudnorm fell back to dynamic mode and missed (−15.1 LUFS / −0.7 dBTP on 3 platforms).
+    - The bundled ffmpeg has no limiter. Added `analysis/master.py`: a BS.1770 meter (pyloudnorm 0.1.1), exact gain, and a 4× oversampled lookahead true-peak limiter at −1.5 dBTP, iterated 3×. If AAC overshoots, the ceiling is lowered and the master runs once more. The video stream is copied.
 - [ ] 10. `feat(reel): optional pixelfx overlay` (off by default).
 - [ ] 11. `feat(reel): optional Rapier hero-drop spike` (with the determinism gate).
 - [ ] 12. `feat(extras): optional Manim price card`.

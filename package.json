@@ -40,7 +40,9 @@
     "teaser": "tsx scripts/teaser.ts",
     "batch": "tsx scripts/batch.ts",
     "fixtures": "tsx scripts/make-fixtures.ts",
-    "sfx": "tsx scripts/make-sfx.ts"
+    "sfx": "tsx scripts/make-sfx.ts",
+    "reel": "tsx scripts/reel.ts",
+    "reel-batch": "tsx scripts/reel-batch.ts"
   },
   "allowScripts": {
     "esbuild": false
