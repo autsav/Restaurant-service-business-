@@ -1,0 +1,11 @@
+[project]
+name = "dish-price-card"
+version = "0.1.0"
+description = "Optional offline Manim tool: animated price/portion card with alpha."
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "manim==0.22.1",
+]
+
+[tool.uv]
+package = false

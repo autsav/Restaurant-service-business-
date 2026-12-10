@@ -3,7 +3,7 @@ import path from "node:path";
 import { PLATFORMS, type PlatformId } from "../../data/platforms";
 import { type Edl, edlSchema } from "../../src/reel/schema";
 import { analyseBed, analyseClips } from "./analyse";
-import { type NormalisedClip, normaliseClip, probeDuration } from "./clips";
+import { type NormalisedClip, normaliseClip, probeClip, probeDuration, REEL_FPS } from "./clips";
 import { hookLines } from "./copy";
 import { type DishFolder, loadDish } from "./dish";
 import { buildEdl } from "./edl";
@@ -35,6 +35,7 @@ export type DishOptions = {
   loudness: boolean;
   overlay?: boolean; // optional pixelfx sparkle (off by default)
   heroDrop?: boolean; // optional Rapier hero drop (off by default)
+  priceCard?: string; // optional transparent WebM from extras/manim/price_card.py
 };
 
 export type OutputResult = {
@@ -86,6 +87,7 @@ export const runDish = async (
   }
 
   if (opts.heroDrop) await initDrop();
+  const card = opts.priceCard ? await loadPriceCard(opts.priceCard) : null;
 
   const hooks = hookLines(meta);
   if (hooks.length === 0) {
@@ -120,6 +122,7 @@ export const runDish = async (
             sfx: { whoosh: stage(SFX.whoosh), pop: stage(SFX.pop) },
             variant: shotVariant,
             overlay: opts.overlay === true,
+            priceCard: card ? { ...card, src: stage(card.file) } : null,
           });
           return opts.heroDrop ? withDrop(edl) : edl;
         },
@@ -160,6 +163,19 @@ export const runDish = async (
     return true;
   });
   await renderPlanned(todo, dish, opts.loudness, onResult);
+};
+
+// The card must be a WebM (VP9 keeps its alpha channel) of at least 0.5 s.
+const loadPriceCard = async (file: string) => {
+  if (!existsSync(file)) throw new TeaserError("CLIP_NOT_FOUND", `Price card not found: ${file}`);
+  const info = path.extname(file).toLowerCase() === ".webm" ? await probeClip(file) : null;
+  if (!info || info.duration < 0.5) {
+    throw new TeaserError(
+      "CLIP_UNSUPPORTED",
+      `Price card must be a transparent .webm of 0.5 s or more (make one with extras/manim/price_card.py): ${file}`,
+    );
+  }
+  return { file, frames: Math.floor(info.duration * REEL_FPS), width: info.width, height: info.height };
 };
 
 const renderPlanned = async (

@@ -5,6 +5,7 @@ import { Captions, LowerText } from "./layers/Captions";
 import { HeroDropLayer } from "./layers/HeroDrop";
 import { HookText } from "./layers/HookText";
 import { PixelFxLayer } from "./layers/PixelFx";
+import { PriceCardLayer } from "./layers/PriceCard";
 import { ShotLayer } from "./layers/Shot";
 import { baseText, clampLines, useFittedFontSize } from "./layers/text";
 import type { CoverProps, Edl } from "./schema";
@@ -22,6 +23,7 @@ export const DishReel: React.FC<Edl> = (edl) => {
 
       {edl.drop ? <HeroDropLayer drop={edl.drop} /> : null}
       {edl.overlay ? <PixelFxLayer overlay={edl.overlay} /> : null}
+      {edl.priceCard ? <PriceCardLayer card={edl.priceCard} /> : null}
 
       <Sequence from={text.hook.from} durationInFrames={text.hook.durationInFrames} name="Hook text" layout="none">
         <HookText hook={text.hook} top={safeZone.top} />

@@ -28,9 +28,9 @@ This project reimplements ideas from, or optionally uses, the projects below. Se
 
 ## Manim (optional, offline)
 
-- Source: https://github.com/ManimCommunity/manim
+- Source: https://github.com/ManimCommunity/manim (manim 0.22.1, pinned in `extras/manim/uv.lock`)
 - Licence: MIT
-- Use: the optional offline price card tool in `extras/manim/`.
+- Use: the optional offline price card tool in `extras/manim/`. It is not imported by the pipeline; it only makes a WebM file.
 
 ## Inter font
 

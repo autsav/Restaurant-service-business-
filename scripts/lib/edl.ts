@@ -42,7 +42,10 @@ export type EdlInput = {
   sfx: { whoosh: string; pop: string } | null;
   variant: number; // 0 = best hook moment; 1, 2 = next best (A/B tests)
   overlay?: boolean; // optional pixelfx sparkle on the hero accent (off by default)
+  priceCard?: { src: string; frames: number; width: number; height: number } | null; // optional Manim card
 };
+
+const PRICE_CARD_WIDTH = 660;
 
 // Where the food usually sits in a cover-fitted phone clip. Overlays stay out.
 export const FOOD_BOX = { x: 0.08, y: 0.3, w: 0.84, h: 0.4 };
@@ -325,7 +328,12 @@ export const buildEdl = (input: EdlInput): Edl => {
         ? captionChunks(input.voScript, voFrom, voFrames)
         : [],
     label: hero
-      ? { from: hero.from, durationInFrames: hero.durationInFrames, text: input.dish, sub: input.price }
+      ? {
+          from: hero.from,
+          durationInFrames: hero.durationInFrames,
+          text: input.dish,
+          sub: input.priceCard ? "" : input.price, // the card shows the price
+        }
       : null,
     cta: {
       from: ctaShot.from,
@@ -365,6 +373,18 @@ export const buildEdl = (input: EdlInput): Edl => {
     safeZone: { ...SAFE_ZONE },
     overlay: input.overlay && hero ? sparkleOverlay(hero) : null,
     drop: null, // baked separately (scripts/lib/drop.ts): physics needs async init
+    priceCard:
+      input.priceCard && hero
+        ? {
+            src: input.priceCard.src,
+            from: hero.from,
+            durationInFrames: hero.durationInFrames,
+            videoFrames: input.priceCard.frames,
+            width: PRICE_CARD_WIDTH,
+            height: Math.round((PRICE_CARD_WIDTH * input.priceCard.height) / input.priceCard.width),
+            top: SAFE_ZONE.top,
+          }
+        : null,
   };
 };
 

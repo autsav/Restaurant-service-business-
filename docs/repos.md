@@ -61,8 +61,13 @@ Recipes that need filters, blur, glow, colour or motion blur on the picture are 
 
 ### Manim: price and portion cards
 
-- An offline Python tool (`extras/manim/price_card.py`) renders a short transparent clip, such as "£9.50 · serves 2", that the reel uses like any other clip.
-- It needs cairo and pango installed and is never part of a normal render.
+- An offline Python tool, `extras/manim/price_card.py` (Manim 0.22.1, its own uv project), renders a 1.8 s transparent VP9 WebM (900×360).
+  - The card is a dark pill; the price counts up to its exact value, then an optional detail line appears ("serves 2").
+  - Make one: `uv run --project extras/manim python extras/manim/price_card.py --price "£9.50" --detail "serves 2" --out in/<restaurant>/<dish>/price-card.webm`
+- Use it in a reel: `npm run reel -- --dish … --price-card <file>`.
+  - It plays at the top of the safe zone during the hero shot (the hook text has gone by then) and holds its last frame.
+  - The dish label then drops its own price line, so the price isn't shown twice.
+- It needs cairo and pango development headers to install (`apt-get install libcairo2-dev libpango1.0-dev`). It is never run by the normal pipeline.
 
 ## Reference only
 

@@ -12,6 +12,7 @@ assets/audio/
 
 # Dish reels: Python env and generated test media
 analysis/.venv/
+extras/manim/.venv/
 __pycache__/
 tests/fixtures/reel/*/audio/
 tests/fixtures/reel/*/clips/

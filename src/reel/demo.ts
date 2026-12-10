@@ -29,4 +29,5 @@ export const demoEdl: Edl = {
   safeZone: { left: 110, right: 192, top: 290, bottom: 672 },
   overlay: null,
   drop: null,
+  priceCard: null,
 };

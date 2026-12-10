@@ -75,6 +75,20 @@ export const dropSchema = z.object({
 });
 export type Drop = z.infer<typeof dropSchema>;
 
+// Optional animated price card (extras/manim/price_card.py, a transparent
+// WebM): plays at the top of the safe zone during the hero shot, then holds
+// its last frame. Graphics only; it sits above the food box.
+export const priceCardSchema = z.object({
+  src: z.string().min(1),
+  from: frames,
+  durationInFrames: z.number().int().positive(),
+  videoFrames: z.number().int().positive(), // the card's own length
+  width: z.number().int().positive(), // on-screen size
+  height: z.number().int().positive(),
+  top: frames,
+});
+export type PriceCard = z.infer<typeof priceCardSchema>;
+
 const timedText = z.object({
   from: frames,
   durationInFrames: z.number().int().positive(),
@@ -125,6 +139,7 @@ export const edlSchema = z.object({
   safeZone: z.object({ left: frames, right: frames, top: frames, bottom: frames }),
   overlay: overlaySchema.nullable().default(null),
   drop: dropSchema.nullable().default(null),
+  priceCard: priceCardSchema.nullable().default(null),
 });
 export type Edl = z.infer<typeof edlSchema>;
 

@@ -196,5 +196,17 @@ Status: **in progress.** The plan was approved on 2026-12-10; the full plan is i
     - Frame 290, rendered first and again last, is byte-identical.
     - Against the same EDL with `drop: null`, frames 245, 255 and 290 change 10k, 13k and 10k pixels, with **0 inside the food box**. Stills checked by eye: flakes fall and settle around the food.
   - The flakes are abstract gold/white, not fake herbs, so they don't misrepresent the dish.
-- [ ] 12. `feat(extras): optional Manim price card`.
+- [x] 12. `feat(extras): optional Manim price card`.
+  - **Files:** `extras/manim/{price_card.py,pyproject.toml,uv.lock}` (manim 0.22.1, its own uv project), `src/reel/layers/PriceCard.tsx`, `priceCard` in the EDL (nullable, default null), `--price-card <file.webm>` on `reel`.
+  - Installing it needed `libpango1.0-dev`, since ManimPango builds from source.
+  - **The card:** a dark pill opens, the price counts up to its exact value, then a detail line ("serves 2"). 53 frames at 30 fps, 900×360, VP9 with alpha. The price input is checked (`£9.50`, `$12`, `8.5`), and the detail is at most 24 characters.
+  - **In the reel:**
+    - It plays at the top safe zone (y 290, 660 px wide) during the hero shot, via `OffthreadVideo transparent`.
+    - It then holds its last frame with `Freeze`.
+    - The label drops its price line, so the price isn't shown twice.
+  - *Result:*
+    - The card renders in 4.6 s and decodes as rgba; the final frame was checked by eye.
+    - A TikTok reel with `--price-card` renders. Frames 250, 290 and 299 show the count-up, the full card, and the hold, with the alpha intact over the shot.
+    - `--price-card README.md` gives CLIP_UNSUPPORTED; a missing file gives CLIP_NOT_FOUND. tsc is clean.
+  - *Fix during validation:* the pill's back-ease overshoot clipped the card edges at frame 4, so it now uses ease-out cubic.
 - [ ] 13. `docs: retention playbook, measurement loop, README`.
